@@ -64,3 +64,5 @@
   @keyframes slide { from { transform: translateX(24px); opacity: 0; } }
 }
 @media (prefers-reduced-motion: reduce) { .infoPanelContent, .spinner { animation: none; } }
+
+.closeBtn{float:right;margin:0 0 .5rem .75rem;padding:.45rem .9rem;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;min-height:40px}

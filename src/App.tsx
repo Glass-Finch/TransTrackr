@@ -5,15 +5,6 @@ import 'leaflet/dist/leaflet.css'
 import styles from './App.module.css'
 import initialStatesData from './data/states-data.json'
 
-// Fix Leaflet default icon issue
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-delete (L.Icon.Default.prototype as any)._getIconUrl
-L.Icon.Default.mergeOptions({
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-})
-
 type StateStatus = 'positive' | 'negative' | 'mixed' | 'unknown'
 
 type Fact = boolean | string | number | null | { count: number | null; ratePer100k: number | null }
@@ -310,11 +301,12 @@ const onEachFeature = (feature: GeoJSONFeature, layer: L.Layer) => {
       {/* State Info Panel */}
       {selectedState && !selectedStateInfo && (
         <div className={styles.infoPanel} onClick={() => setSelectedState(null)}>
-          <div className={styles.infoPanelContent}>
+          <div className={styles.infoPanelContent} onClick={(e) => e.stopPropagation()}>
+            <button type="button" className={styles.closeBtn} onClick={() => setSelectedState(null)}>Close</button>
             <h2 className={styles.stateName}>{codeToName[selectedState] ?? selectedState}</h2>
             <span className={`${styles.statusBadge} ${styles.statusUnknown}`}>not reviewed</span>
             <p className={styles.summary}>Nobody has reviewed this state for the tracker yet. Grey on the map means no data, not safe and not unsafe.</p>
-            <p className={styles.closeHint}>Tap anywhere to close</p>
+            <p className={styles.closeHint}>Tap outside this panel to close</p>
           </div>
         </div>
       )}
@@ -323,7 +315,8 @@ const onEachFeature = (feature: GeoJSONFeature, layer: L.Layer) => {
           className={styles.infoPanel}
           onClick={() => setSelectedState(null)}
         >
-          <div className={styles.infoPanelContent}>
+          <div className={styles.infoPanelContent} onClick={(e) => e.stopPropagation()}>
+            <button type="button" className={styles.closeBtn} onClick={() => setSelectedState(null)}>Close</button>
             <h2 className={styles.stateName}>{selectedStateInfo.name}</h2>
             <span className={`${styles.statusBadge} ${styles[`status${selectedStateInfo.status.charAt(0).toUpperCase() + selectedStateInfo.status.slice(1)}`]}`}>
               {STATUS_WORDS[selectedStateInfo.status] ?? selectedStateInfo.status}
@@ -354,7 +347,7 @@ const onEachFeature = (feature: GeoJSONFeature, layer: L.Layer) => {
             <p className={styles.lastUpdated}>
               {checked ? `Checked: ${monthYear(checked)}` : 'No check date recorded'}
             </p>
-            <p className={styles.closeHint}>Tap anywhere to close</p>
+            <p className={styles.closeHint}>Tap outside this panel to close</p>
           </div>
         </div>
       )}
