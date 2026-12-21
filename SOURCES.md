@@ -2,6 +2,8 @@
 
 ## Refresh of 20 December 2026
 
+Run `node scripts/refresh-data.mjs` to rebuild the data file from the lists in that script.
+
 All 50 states and DC now carry a `current` block. It was filled from the Movement Advancement Project's equality
 maps (mapresearch.org/equality-maps), whose pages said "data as of" 19 or 20 December 2026.
 
