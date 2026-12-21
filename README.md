@@ -1,54 +1,62 @@
-# React + TypeScript + Vite
+# TransTrackr
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A map of the United States that shows, state by state, what the law currently does to transgender people: care for
+minors, shield laws, identity documents, bathrooms and sports. All 50 states and DC are covered.
 
-Currently, two official plugins are available:
+It is a Glass Finch build, and a sibling of Deception Pass. No accounts, no tracking, no server: the whole thing is a
+static page and one data file.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## What it shows
 
-## Expanding the ESLint configuration
+- **The map.** Each state is coloured negative, mixed or positive. The rule for the colour is written down in
+  [SOURCES.md](SOURCES.md), so nobody has to trust a vibe.
+- **The panel.** Tap a state to read what is in effect there, field by field.
+- **How old the facts are.** Every state carries the date its data was last refreshed. Fields that could not be
+  refreshed are shown as old, with their old date, and are never dressed up as current.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Where the data comes from
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+The Movement Advancement Project's equality maps. The full list of pages read, the date they were read, and the
+fields that could not be refreshed are in [SOURCES.md](SOURCES.md).
+
+**Read this before relying on it.** The December 2026 refresh was read by machine and has not yet been checked by a
+person. It is a starting point for your own check, and it is not legal advice.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # local dev server
+npm run build      # type check and production build into dist/
+npm run lint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Refresh the data
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+The lists of states live at the top of `scripts/refresh-data.mjs`. Edit them from the source pages, then:
 
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
+```bash
+node scripts/refresh-data.mjs   # rewrites src/data/states-data.json
 ```
+
+Update the dates and the notes in `SOURCES.md` in the same commit.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `src/App.tsx` | The map, the panel and the colour rule |
+| `src/data/states-data.json` | One record per state, built by the refresh script |
+| `scripts/refresh-data.mjs` | Rebuilds the data file |
+| `SOURCES.md` | Sources, dates, and what has not been checked |
+
+Built with React, TypeScript, Vite and Leaflet.
+
+## Branches
+
+`main` is the first version. `staleness-and-detail` holds the 51-jurisdiction refresh, the dated fields and the panel
+fixes, and is what the live site is built from until it is merged.
+
+## Licence
+
+See [LICENSE](LICENSE).

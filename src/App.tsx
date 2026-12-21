@@ -5,23 +5,76 @@ import 'leaflet/dist/leaflet.css'
 import styles from './App.module.css'
 import initialStatesData from './data/states-data.json'
 
-// Fix Leaflet default icon issue
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-delete (L.Icon.Default.prototype as any)._getIconUrl
-L.Icon.Default.mergeOptions({
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-})
-
 type StateStatus = 'positive' | 'negative' | 'mixed' | 'unknown'
+
+type Fact = boolean | string | number | null | { count: number | null; ratePer100k: number | null }
+type Topic = Record<string, Fact> & { _updated?: string; _source?: string }
 
 interface StateInfo {
   name: string
   status: StateStatus
   summary: string
-  lastUpdated: string
+  lastUpdated?: string
+  concerns?: Record<string, Topic>
 }
+
+/** Law data older than this is shown with a warning. People plan moves and road trips from this map. */
+const STALE_AFTER_MONTHS = 6
+
+const STATUS_WORDS: Record<string, string> = { positive: 'Protective', negative: 'Hostile', mixed: 'Mixed', unknown: 'Not reviewed' }
+
+const TOPIC_LABELS: Record<string, string> = {
+  current: 'Where things stand',
+  healthcare: 'Healthcare',
+  legalRecognition: 'ID documents',
+  antiDiscrimination: 'Discrimination law',
+  safetyJustice: 'Safety and courts',
+  youthSchool: 'Youth and school',
+  familyRights: 'Family',
+  violenceData: 'Violence data',
+}
+
+const FACT_LABELS: Record<string, string> = {
+  careForMinors: 'Medical care for minors',
+  xMarkerLicence: 'X marker on licences',
+  xMarkerBirthCert: 'X marker on birth certificates',
+  k12Bathrooms: 'K-12 bathrooms',
+  schoolSports: 'School sports',
+  minorBan: 'Ban on care for minors',
+  adultRestrictions: 'Limits on adult care',
+  criminalPenalty: 'Criminal penalties for care',
+  shieldLaw: 'Shield law',
+  bcSelfAttest: 'Birth certificate by self-attestation',
+  dlSelfAttest: "Driver's licence by self-attestation",
+  xMarker: 'X marker available',
+  employment: 'Employment protection',
+  housingPublicAcc: 'Housing and public places protection',
+  insuranceCoverage: 'Insurance must cover care',
+  hateCrimeCoversGI: 'Hate crime law covers gender identity',
+  panicDefenseBanned: 'Panic defence banned',
+  prisonPlacementGI: 'Prison placement by gender identity',
+  forcedOutingBan: 'Ban on forced outing in schools',
+  bathroomAccess: 'School bathrooms',
+  sportsAccess: 'School sports',
+  affirmingAbuse: 'Affirming a child treated as abuse',
+  custodyPreferenceAffirm: 'Custody favours the affirming parent',
+  adoptionInclusive: 'Adoption open to trans parents',
+  homicides2024: 'Homicides, 2024',
+  hateCrimes2023: 'Hate crimes, 2023',
+  stateFundsPrevention: 'State funds prevention',
+}
+
+const showFact = (v: Fact): string => {
+  if (v === null || v === undefined) return 'not recorded'
+  if (typeof v === 'boolean') return v ? 'yes' : 'no'
+  if (typeof v === 'object') return v.count === null ? 'not recorded' : `${v.count}${v.ratePer100k === null ? '' : ` (${v.ratePer100k} per 100k)`}`
+  return String(v)
+}
+
+const asDate = (d?: string): Date | null => { if (!d) return null; const x = new Date(d); return isNaN(x.getTime()) ? null : x }
+const isStale = (d: Date | null) => d !== null && monthsSince(d) > STALE_AFTER_MONTHS
+const monthsSince = (d: Date, now = new Date()) => (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth()
+const monthYear = (d: Date) => d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
 
 // Add state name to code mapping
 const stateNameToCode: Record<string, string> = {
@@ -89,7 +142,7 @@ interface GeoJSONFeature {
 }
 
 function App() {
-  const [geoJsonData, setGeoJsonData] = useState<unknown>(null)
+  const [geoJsonData, setGeoJsonData] = useState<GeoJSON.GeoJsonObject | null>(null)
   const [statesInfo] = useState<Record<string, StateInfo>>(initialStatesData as Record<string, StateInfo>)
   const [selectedState, setSelectedState] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -120,20 +173,15 @@ function App() {
 
     loadMapData()
   }, [])
-  useEffect(() => {
-    if (geoJsonData && geoJsonData.features && geoJsonData.features.length > 0) {
-      console.log('First feature properties:', geoJsonData.features[0].properties)
-    }
-  }, [geoJsonData])
 
   // Get color based on state status
   const getStateColor = (stateCode: string): string => {
     const status = statesInfo[stateCode]?.status || 'unknown'
     switch (status) {
-      case 'positive': return '#10b981'
-      case 'negative': return '#ef4444'
-      case 'mixed': return '#f59e0b'
-      default: return '#6b7280'
+      case 'positive': return '#2f9fe0'
+      case 'negative': return '#3a2a4d'
+      case 'mixed': return '#f2b441'
+      default: return '#cfc9d6'
     }
   }
 
@@ -145,19 +193,16 @@ function App() {
       fillColor: getStateColor(stateCode),
       weight: 1,
       opacity: 1,
-      color: 'white',
-      fillOpacity: selectedState === stateCode ? 0.9 : 0.7
+      color: '#ffffff',
+      fillOpacity: selectedState === stateCode ? 1 : 0.92
     }
   }
 
   // Handle feature interactions
 const onEachFeature = (feature: GeoJSONFeature, layer: L.Layer) => {
   const stateCode = stateNameToCode[feature.properties.name]
-  console.log('State found:', stateCode, feature.properties.name) // ADD THIS
-  
   layer.on({
     click: () => {
-      console.log('State clicked:', stateCode) // ADD THIS
       if (selectedState === stateCode) {
         setSelectedState(null)
       } else {
@@ -167,13 +212,13 @@ const onEachFeature = (feature: GeoJSONFeature, layer: L.Layer) => {
       mouseover: (e: L.LeafletMouseEvent) => {
         const target = e.target as L.Path
         target.setStyle({
-          fillOpacity: 0.9
+          fillOpacity: 1, weight: 2.5
         })
       },
       mouseout: (e: L.LeafletMouseEvent) => {
         const target = e.target as L.Path
         target.setStyle({
-          fillOpacity: selectedState === stateCode ? 0.9 : 0.7
+          fillOpacity: selectedState === stateCode ? 1 : 0.92, weight: 1
         })
       }
     })
@@ -214,70 +259,95 @@ const onEachFeature = (feature: GeoJSONFeature, layer: L.Layer) => {
     )
   }
 
-  const selectedStateInfo = selectedState ? statesInfo[selectedState] : null
+  const codeToName = Object.fromEntries(Object.entries(stateNameToCode).map(([n, c]) => [c, n]))
+  const selectedStateInfo = selectedState ? statesInfo[selectedState] ?? null : null
+  const checked = selectedStateInfo ? asDate(selectedStateInfo.lastUpdated) : null
 
   return (
     <div className={styles.container}>
-      {/* Header */}
+      <div className={styles.flag} aria-hidden="true" />
       <header className={styles.header}>
-        <h1 className={styles.title}>US Trans Rights Tracker</h1>
-        <p className={styles.subtitle}>Click any state for details</p>
+        <h1 className={styles.title}>TransTrackr</h1>
+        <p className={styles.subtitle}>Where the law stands for trans people in every US state. Tap a state. Every fact shows when it was last checked.</p>
+        <ul className={styles.tally}>
+          {([['positive', 'Protective', '#2f9fe0'], ['mixed', 'Mixed', '#f2b441'], ['negative', 'Hostile', '#3a2a4d']] as const).map(([k, label, colour]) => (
+            <li key={k} className={styles.chip}><span className={styles.dot} style={{ background: colour }} />{Object.values(statesInfo).filter((v) => v.status === k).length} {label}</li>
+          ))}
+          <li className={styles.chip}><span className={styles.dot} style={{ background: '#cfc9d6' }} />Grey: not reviewed</li>
+        </ul>
       </header>
 
       {/* Map */}
       <div className={styles.mapWrapper}>
         <MapContainer
           center={[39.8283, -98.5795]}
-          zoom={4}
+          zoom={window.innerWidth < 600 ? 3 : 4}
           style={{ height: '100%', width: '100%' }}
           scrollWheelZoom={false}
           zoomControl={true}
         >
           <GeoJSON
             data={geoJsonData}
-            style={styleFeature}
-            onEachFeature={onEachFeature}
+            style={styleFeature as L.StyleFunction}
+            onEachFeature={onEachFeature as unknown as (feature: GeoJSON.Feature, layer: L.Layer) => void}
           />
         </MapContainer>
       </div>
 
-      {/* Legend */}
-      <div className={styles.legend}>
-        <h3 className={styles.legendTitle}>Legend</h3>
-        <div className={styles.legendItem}>
-          <div className={styles.legendColor} style={{ backgroundColor: '#10b981' }} />
-          <span className={styles.legendLabel}>Positive</span>
-        </div>
-        <div className={styles.legendItem}>
-          <div className={styles.legendColor} style={{ backgroundColor: '#ef4444' }} />
-          <span className={styles.legendLabel}>Negative</span>
-        </div>
-        <div className={styles.legendItem}>
-          <div className={styles.legendColor} style={{ backgroundColor: '#f59e0b' }} />
-          <span className={styles.legendLabel}>Mixed</span>
-        </div>
-        <div className={styles.legendItem}>
-          <div className={styles.legendColor} style={{ backgroundColor: '#6b7280' }} />
-          <span className={styles.legendLabel}>Unknown</span>
-        </div>
-      </div>
+      <p className={styles.note}>
+        Data from the Movement Advancement Project's equality maps, read by machine in December 2026 and not yet checked by a person. This is not legal advice. Confirm with a current source before you travel or move.
+      </p>
 
       {/* State Info Panel */}
+      {selectedState && !selectedStateInfo && (
+        <div className={styles.infoPanel} onClick={() => setSelectedState(null)}>
+          <div className={styles.infoPanelContent} onClick={(e) => e.stopPropagation()}>
+            <button type="button" className={styles.closeBtn} onClick={() => setSelectedState(null)}>Close</button>
+            <h2 className={styles.stateName}>{codeToName[selectedState] ?? selectedState}</h2>
+            <span className={`${styles.statusBadge} ${styles.statusUnknown}`}>not reviewed</span>
+            <p className={styles.summary}>Nobody has reviewed this state for the tracker yet. Grey on the map means no data, not safe and not unsafe.</p>
+            <p className={styles.closeHint}>Tap outside this panel to close</p>
+          </div>
+        </div>
+      )}
       {selectedStateInfo && (
         <div 
           className={styles.infoPanel}
           onClick={() => setSelectedState(null)}
         >
-          <div className={styles.infoPanelContent}>
+          <div className={styles.infoPanelContent} onClick={(e) => e.stopPropagation()}>
+            <button type="button" className={styles.closeBtn} onClick={() => setSelectedState(null)}>Close</button>
             <h2 className={styles.stateName}>{selectedStateInfo.name}</h2>
             <span className={`${styles.statusBadge} ${styles[`status${selectedStateInfo.status.charAt(0).toUpperCase() + selectedStateInfo.status.slice(1)}`]}`}>
-              {selectedStateInfo.status}
+              {STATUS_WORDS[selectedStateInfo.status] ?? selectedStateInfo.status}
             </span>
+            {isStale(checked) && (
+              <p className={styles.staleWarning} role="alert">
+                Last checked {monthsSince(checked!)} months ago. Laws in this area change fast. Confirm with a current source before you travel, move or rely on this.
+              </p>
+            )}
             <p className={styles.summary}>{selectedStateInfo.summary}</p>
+            {Object.entries(selectedStateInfo.concerns ?? {}).map(([topic, facts]) => (
+              <div key={topic} className={styles.topic}>
+                <h3 className={styles.topicTitle}>
+                  {TOPIC_LABELS[topic] ?? topic}
+                  {asDate(facts._updated) && <span className={isStale(asDate(facts._updated)) ? styles.oldTag : styles.freshTag}>{isStale(asDate(facts._updated)) ? 'old: ' : 'checked '}{monthYear(asDate(facts._updated)!)}</span>}
+                </h3>
+                <dl className={styles.facts}>
+                  {Object.entries(facts).filter(([k]) => !k.startsWith('_')).map(([k, v]) => (
+                    <div key={k} className={styles.factRow}>
+                      <dt>{FACT_LABELS[k] ?? k}</dt>
+                      <dd>{showFact(v as Fact)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {facts._source && <p className={styles.source}>Source: {facts._source}</p>}
+              </div>
+            ))}
             <p className={styles.lastUpdated}>
-              Last updated: {new Date(selectedStateInfo.lastUpdated).toLocaleDateString()}
+              {checked ? `Checked: ${monthYear(checked)}` : 'No check date recorded'}
             </p>
-            <p className={styles.closeHint}>Click anywhere to close</p>
+            <p className={styles.closeHint}>Tap outside this panel to close</p>
           </div>
         </div>
       )}
