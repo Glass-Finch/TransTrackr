@@ -6,6 +6,25 @@ minors, shield laws, identity documents, bathrooms and sports. All 50 states and
 It is a Glass Finch build, and a sibling of Deception Pass. No accounts, no tracking, no server: the whole thing is a
 static page and one data file.
 
+## Who this is for
+
+- **Sky, driving across four states.** They need to know what the law is in each state they pass through, and how old that information is.
+- **A parent deciding whether to move.** They need to see, in one place, where their kid's care is banned and where it is protected.
+- **A trans person renewing a licence.** They need to know what their state does with the marker before they stand in the line.
+- **An organizer or a reporter.** They need a dated, sourced starting point that says what has not been checked.
+
+## Why contribute
+
+The December 2026 data was read by machine and has not been checked by a person. That is the single most useful thing anyone can do here: open a source page, compare it to one state, and confirm or correct it. No code needed. Beyond that:
+
+- **People who live in a state.** You know when the map is wrong before any dataset does.
+- **Lawyers and policy people.** Several fields could not be refreshed because the sources did not name the states. They are listed in [SOURCES.md](SOURCES.md).
+- **Builders.** A route view across several states, and a "last checked by a human" date per state.
+
+## The bigger picture
+
+Laws about trans people now change faster than most people can follow, and being wrong about them at a state line can cost someone their medication or their freedom. A map that shows its sources and admits its own age is worth more than a confident one. This is the same idea as its sibling, [Deception Pass](https://github.com/Glass-Finch/DeceptionPass): no accounts, no tracking, and nothing between a person and the facts they need to stay safe.
+
 ## What it shows
 
 - **The map.** Each state is coloured negative, mixed or positive. The rule for the colour is written down in
