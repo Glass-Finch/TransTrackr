@@ -1,10 +1,12 @@
 # TransTrackr
 
-A map of the United States that shows, state by state, what the law currently does to transgender people: care for
-minors, shield laws, identity documents, bathrooms and sports. All 50 states and DC are covered.
+**The law changes at the state line. You do not.**
 
-It is a Glass Finch build, and a sibling of Deception Pass. No accounts, no tracking, no server: the whole thing is a
-static page and one data file.
+In one state your prescription is ordinary medicine. An hour down the road, the doctor who wrote it could be charged. TransTrackr puts all 50 states and DC on one map and tells you three things about each: what is in effect, where that came from, and how old the information is.
+
+It covers care for minors, shield laws, identity documents, bathrooms and sports. It has no accounts, no tracking and no server. It is one page and one data file, and it never pretends an old fact is a current one.
+
+A Glass Finch build, and a sibling of Deception Pass.
 
 ## Who this is for
 
@@ -79,3 +81,13 @@ fixes, and is what the live site is built from until it is merged.
 ## Licence
 
 See [LICENSE](LICENSE).
+
+## Who makes this
+
+**Maki Lisk** (King Maki Lisk) is a software and data engineer who came up through Apprenti at Microsoft and went on to Northwestern Mutual. She is also an author, an artist, a mother of eight, and a write-in candidate for president. She designs and directs everything in this repository.
+
+**Glass Finch Development Studios** is her open-source studio. It builds privacy and safety tools for people who need them and gives them away under the MIT licence.
+
+**Cerebral Magic** is the company she founded in 2026. It is the home of her healing, coaching and creative work: [CerebralMagic.co](https://cerebralmagic.co).
+
+Everything she makes is in one place at [king-maki-lisk.vercel.app](https://king-maki-lisk.vercel.app).
