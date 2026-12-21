@@ -30,6 +30,8 @@ interface StateInfo {
 /** Law data older than this is shown with a warning. People plan moves and road trips from this map. */
 const STALE_AFTER_MONTHS = 6
 
+const STATUS_WORDS: Record<string, string> = { positive: 'Protective', negative: 'Hostile', mixed: 'Mixed', unknown: 'Not reviewed' }
+
 const TOPIC_LABELS: Record<string, string> = {
   current: 'Where things stand',
   healthcare: 'Healthcare',
@@ -185,10 +187,10 @@ function App() {
   const getStateColor = (stateCode: string): string => {
     const status = statesInfo[stateCode]?.status || 'unknown'
     switch (status) {
-      case 'positive': return '#10b981'
-      case 'negative': return '#ef4444'
-      case 'mixed': return '#f59e0b'
-      default: return '#6b7280'
+      case 'positive': return '#2f9fe0'
+      case 'negative': return '#3a2a4d'
+      case 'mixed': return '#f2b441'
+      default: return '#cfc9d6'
     }
   }
 
@@ -200,8 +202,8 @@ function App() {
       fillColor: getStateColor(stateCode),
       weight: 1,
       opacity: 1,
-      color: 'white',
-      fillOpacity: selectedState === stateCode ? 0.9 : 0.7
+      color: '#ffffff',
+      fillOpacity: selectedState === stateCode ? 1 : 0.92
     }
   }
 
@@ -219,13 +221,13 @@ const onEachFeature = (feature: GeoJSONFeature, layer: L.Layer) => {
       mouseover: (e: L.LeafletMouseEvent) => {
         const target = e.target as L.Path
         target.setStyle({
-          fillOpacity: 0.9
+          fillOpacity: 1, weight: 2.5
         })
       },
       mouseout: (e: L.LeafletMouseEvent) => {
         const target = e.target as L.Path
         target.setStyle({
-          fillOpacity: selectedState === stateCode ? 0.9 : 0.7
+          fillOpacity: selectedState === stateCode ? 1 : 0.92, weight: 1
         })
       }
     })
@@ -272,17 +274,23 @@ const onEachFeature = (feature: GeoJSONFeature, layer: L.Layer) => {
 
   return (
     <div className={styles.container}>
-      {/* Header */}
+      <div className={styles.flag} aria-hidden="true" />
       <header className={styles.header}>
-        <h1 className={styles.title}>US Trans Rights Tracker</h1>
-        <p className={styles.subtitle}>Click any state for details</p>
+        <h1 className={styles.title}>TransTrackr</h1>
+        <p className={styles.subtitle}>Where the law stands for trans people in every US state. Tap a state. Every fact shows when it was last checked.</p>
+        <ul className={styles.tally}>
+          {([['positive', 'Protective', '#2f9fe0'], ['mixed', 'Mixed', '#f2b441'], ['negative', 'Hostile', '#3a2a4d']] as const).map(([k, label, colour]) => (
+            <li key={k} className={styles.chip}><span className={styles.dot} style={{ background: colour }} />{Object.values(statesInfo).filter((v) => v.status === k).length} {label}</li>
+          ))}
+          <li className={styles.chip}><span className={styles.dot} style={{ background: '#cfc9d6' }} />Grey: not reviewed</li>
+        </ul>
       </header>
 
       {/* Map */}
       <div className={styles.mapWrapper}>
         <MapContainer
           center={[39.8283, -98.5795]}
-          zoom={4}
+          zoom={window.innerWidth < 600 ? 3 : 4}
           style={{ height: '100%', width: '100%' }}
           scrollWheelZoom={false}
           zoomControl={true}
@@ -295,26 +303,9 @@ const onEachFeature = (feature: GeoJSONFeature, layer: L.Layer) => {
         </MapContainer>
       </div>
 
-      {/* Legend */}
-      <div className={styles.legend}>
-        <h3 className={styles.legendTitle}>Legend</h3>
-        <div className={styles.legendItem}>
-          <div className={styles.legendColor} style={{ backgroundColor: '#10b981' }} />
-          <span className={styles.legendLabel}>Positive</span>
-        </div>
-        <div className={styles.legendItem}>
-          <div className={styles.legendColor} style={{ backgroundColor: '#ef4444' }} />
-          <span className={styles.legendLabel}>Negative</span>
-        </div>
-        <div className={styles.legendItem}>
-          <div className={styles.legendColor} style={{ backgroundColor: '#f59e0b' }} />
-          <span className={styles.legendLabel}>Mixed</span>
-        </div>
-        <div className={styles.legendItem}>
-          <div className={styles.legendColor} style={{ backgroundColor: '#6b7280' }} />
-          <span className={styles.legendLabel}>Not reviewed</span>
-        </div>
-      </div>
+      <p className={styles.note}>
+        Data from the Movement Advancement Project's equality maps, read by machine in December 2026 and not yet checked by a person. This is not legal advice. Confirm with a current source before you travel or move.
+      </p>
 
       {/* State Info Panel */}
       {selectedState && !selectedStateInfo && (
@@ -323,7 +314,7 @@ const onEachFeature = (feature: GeoJSONFeature, layer: L.Layer) => {
             <h2 className={styles.stateName}>{codeToName[selectedState] ?? selectedState}</h2>
             <span className={`${styles.statusBadge} ${styles.statusUnknown}`}>not reviewed</span>
             <p className={styles.summary}>Nobody has reviewed this state for the tracker yet. Grey on the map means no data, not safe and not unsafe.</p>
-            <p className={styles.closeHint}>Click anywhere to close</p>
+            <p className={styles.closeHint}>Tap anywhere to close</p>
           </div>
         </div>
       )}
@@ -335,7 +326,7 @@ const onEachFeature = (feature: GeoJSONFeature, layer: L.Layer) => {
           <div className={styles.infoPanelContent}>
             <h2 className={styles.stateName}>{selectedStateInfo.name}</h2>
             <span className={`${styles.statusBadge} ${styles[`status${selectedStateInfo.status.charAt(0).toUpperCase() + selectedStateInfo.status.slice(1)}`]}`}>
-              {selectedStateInfo.status}
+              {STATUS_WORDS[selectedStateInfo.status] ?? selectedStateInfo.status}
             </span>
             {isStale(checked) && (
               <p className={styles.staleWarning} role="alert">
@@ -363,7 +354,7 @@ const onEachFeature = (feature: GeoJSONFeature, layer: L.Layer) => {
             <p className={styles.lastUpdated}>
               {checked ? `Checked: ${monthYear(checked)}` : 'No check date recorded'}
             </p>
-            <p className={styles.closeHint}>Click anywhere to close</p>
+            <p className={styles.closeHint}>Tap anywhere to close</p>
           </div>
         </div>
       )}
