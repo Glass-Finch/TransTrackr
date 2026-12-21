@@ -273,3 +273,24 @@
       font-size: 1.125rem;
     }
   }
+/* staleness and per-topic detail */
+.staleWarning {
+  background: #fef3c7;
+  color: #78350f;
+  border-left: 4px solid #f59e0b;
+  padding: 0.6rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  margin: 0.75rem 0;
+}
+.infoPanelContent { max-height: 85vh; overflow-y: auto; }
+.topic { margin-top: 1rem; }
+.topicTitle { font-size: 0.95rem; margin: 0 0 0.35rem; }
+.facts { margin: 0; }
+.factRow { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.88rem; padding: 0.2rem 0; border-bottom: 1px dotted rgba(0, 0, 0, 0.15); }
+.factRow dt { flex: 1; min-width: 0; }
+.factRow dd { margin: 0; font-weight: 600; text-align: right; }
+.freshTag, .oldTag { font-size: 0.72rem; font-weight: 400; margin-left: 0.5rem; padding: 0.05rem 0.4rem; border-radius: 999px; }
+.freshTag { background: #d1fae5; color: #065f46; }
+.oldTag { background: #fef3c7; color: #78350f; }
+.source { font-size: 0.75rem; opacity: 0.75; margin: 0.35rem 0 0; }
