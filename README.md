@@ -27,6 +27,16 @@ The December 2026 data was read by machine and has not been checked by a person.
 
 Laws about trans people now change faster than most people can follow, and being wrong about them at a state line can cost someone their medication or their freedom. A map that shows its sources and admits its own age is worth more than a confident one. This is the same idea as its sibling, [Deception Pass](https://github.com/Glass-Finch/DeceptionPass): no accounts, no tracking, and nothing between a person and the facts they need to stay safe.
 
+## The family
+
+TransTrackr is one of a small family of tools from the same studio, built on one principle: your data is yours, and nothing sits between you and the facts you need.
+
+| Project | What it does | Why it belongs here |
+| --- | --- | --- |
+| **[King Maki Lisk](https://github.com/makijurowski/KingMakiLisk)** | The hub. One page that links to everything and answers to nobody. | The front door. |
+| **[Deception Pass](https://github.com/Glass-Finch/DeceptionPass)** | A local-first encrypted vault and know-your-rights cards. | The sibling. One hides what you carry, this one tells you where the ground is solid. |
+| **[Starwoven](https://github.com/Glass-Finch/starwoven-site)** | Five AI oracles answer one question, a sixth weaves them together. | The studio's other wing, built for reflection instead of safety. |
+
 ## What it shows
 
 - **The map.** Each state is coloured negative, mixed or positive. The rule for the colour is written down in
@@ -72,6 +82,10 @@ Update the dates and the notes in `SOURCES.md` in the same commit.
 | `SOURCES.md` | Sources, dates, and what has not been checked |
 
 Built with React, TypeScript, Vite and Leaflet.
+
+## House docs
+
+Before you touch anything: [CONTRIBUTING.md](CONTRIBUTING.md) for how to help (the single most useful thing is checking one state against its source), [CODE-STYLE.md](CODE-STYLE.md) for conventions and the one rule that matters here (never dress an old fact up as current), [BRAND-KIT.md](BRAND-KIT.md) for the look, and [STYLE-GUIDE.md](STYLE-GUIDE.md) for how the words stay plain and grave.
 
 ## Branches
 
