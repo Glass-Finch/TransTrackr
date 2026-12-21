@@ -2,6 +2,8 @@
 
 **The law changes at the state line. You do not.**
 
+**Live: [transtrackr.vercel.app](https://transtrackr.vercel.app)**
+
 In one state your prescription is ordinary medicine. An hour down the road, the doctor who wrote it could be charged. TransTrackr puts all 50 states and DC on one map and tells you three things about each: what is in effect, where that came from, and how old the information is.
 
 It covers care for minors, shield laws, identity documents, bathrooms and sports. It has no accounts, no tracking and no server. It is one page and one data file, and it never pretends an old fact is a current one.
@@ -86,11 +88,6 @@ Built with React, TypeScript, Vite and Leaflet.
 ## House docs
 
 Before you touch anything: [CONTRIBUTING.md](CONTRIBUTING.md) for how to help (the single most useful thing is checking one state against its source), [CODE-STYLE.md](CODE-STYLE.md) for conventions and the one rule that matters here (never dress an old fact up as current), [BRAND-KIT.md](BRAND-KIT.md) for the look, and [STYLE-GUIDE.md](STYLE-GUIDE.md) for how the words stay plain and grave.
-
-## Branches
-
-`main` is the first version. `staleness-and-detail` holds the 51-jurisdiction refresh, the dated fields and the panel
-fixes, and is what the live site is built from until it is merged.
 
 ## Licence
 
