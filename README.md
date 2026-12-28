@@ -29,16 +29,6 @@ The December 2026 data was read by machine and has not been checked by a person.
 
 Laws about trans people now change faster than most people can follow, and being wrong about them at a state line can cost someone their medication or their freedom. A map that shows its sources and admits its own age is worth more than a confident one. This is the same idea as its sibling, [Deception Pass](https://github.com/Glass-Finch/DeceptionPass): no accounts, no tracking, and nothing between a person and the facts they need to stay safe.
 
-## The family
-
-TransTrackr is one of a small family of tools from the same studio, built on one principle: your data is yours, and nothing sits between you and the facts you need.
-
-| Project | What it does | Why it belongs here |
-| --- | --- | --- |
-| **[King Maki Lisk](https://github.com/makijurowski/KingMakiLisk)** | The hub. One page that links to everything and answers to nobody. | The front door. |
-| **[Deception Pass](https://github.com/Glass-Finch/DeceptionPass)** | A local-first encrypted vault and know-your-rights cards. | The sibling. One hides what you carry, this one tells you where the ground is solid. |
-| **[Starwoven](https://github.com/Glass-Finch/starwoven-site)** | Five AI oracles answer one question, a sixth weaves them together. | The studio's other wing, built for reflection instead of safety. |
-
 ## What it shows
 
 - **The map.** Each state is coloured negative, mixed or positive. The rule for the colour is written down in
@@ -97,11 +87,7 @@ See [LICENSE](LICENSE).
 
 We are **Maki Lisk** (King Maki Lisk), a software and data engineer who came up through Apprenti at Microsoft and went on to Northwestern Mutual. We are also an author, an artist, a mother of eight, and a write-in candidate for president. We design and direct everything in this repository.
 
-**Glass Finch Development Studios** is our studio: one founder, no investors, and the work of whole teams shipped by one person.  
-It makes proof that God exists and a way in for everyone, websites built around one person at a time, games, and tools for people who are being watched, controlled or erased.  
-Every line is open source and free, so anyone can read exactly what it does: [github.com/Glass-Finch](https://github.com/Glass-Finch).
-
-**Cerebral Magic** is the company we founded in 2026. It is the home of our healing, coaching and creative work: [CerebralMagic.co](https://cerebralmagic.co).
+Glass Finch Development Studios and Cerebral Magic are ours too. Who we are, and how everything we build fits together, is told once, on [the King Maki Lisk README](https://github.com/makijurowski/KingMakiLisk#the-family).
 
 <!-- The same footer closes every README we have. -->
 ---
