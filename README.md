@@ -4,6 +4,10 @@
 
 **Live: [transtrackr.vercel.app](https://transtrackr.vercel.app)**
 
+<p align="center">
+  <a href="https://transtrackr.vercel.app"><img src="docs/site/transtrackr.webp" alt="TransTrackr: a map of the United States colored by where the law stands" width="640"></a>
+</p>
+
 In one state your prescription is ordinary medicine. An hour down the road, the doctor who wrote it could be charged. TransTrackr puts all 50 states and DC on one map and tells you three things about each: what is in effect, where that came from, and how old the information is.
 
 It covers care for minors, shield laws, identity documents, bathrooms and sports. It has no accounts, no tracking and no server. It is one page and one data file, and it never pretends an old fact is a current one.
