@@ -70,12 +70,10 @@ Update the dates and the notes in `SOURCES.md` in the same commit.
 
 ## Layout
 
-| Path | What it is |
-| --- | --- |
-| `src/App.tsx` | The map, the panel and the colour rule |
-| `src/data/states-data.json` | One record per state, built by the refresh script |
-| `scripts/refresh-data.mjs` | Rebuilds the data file |
-| `SOURCES.md` | Sources, dates, and what has not been checked |
+- **`src/App.tsx`**: The map, the panel and the colour rule
+- **`src/data/states-data.json`**: One record per state, built by the refresh script
+- **`scripts/refresh-data.mjs`**: Rebuilds the data file
+- **`SOURCES.md`**: Sources, dates, and what has not been checked
 
 Built with React, TypeScript, Vite and Leaflet.
 
